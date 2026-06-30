@@ -144,11 +144,14 @@
   .po-kh-head .code{font-family:var(--mono);font-weight:700;font-size:13.5px}
   .po-ncc{display:grid;grid-template-columns:24px 1fr;}
   .po-ncc .rail{border-right:2px solid var(--border-strong);margin-left:30px}
-  .po-ncc-row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);font-size:13px}
+  .po-ncc-row{display:block;padding:11px 18px;border-bottom:1px solid var(--border);font-size:13px}
   .po-ncc-row:last-child{border-bottom:none}
+  .ncc-top{display:flex;align-items:center;gap:12px}
   .po-ncc-row .code{font-family:var(--mono);font-weight:600}
   .po-ncc-row .sup{color:var(--muted)}
   .po-ncc-row .amt{margin-left:auto;font-family:var(--mono);font-weight:600}
+  .payline{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .payline .chip{font-weight:600}
 
   /* callout */
   .note{display:flex;gap:12px;background:var(--warn-soft);border:1px solid #EAD49A;border-radius:var(--r);padding:13px 16px;font-size:13px;color:#6B4E07;margin-bottom:22px}
@@ -357,7 +360,7 @@
 
     <!-- ============ PAGE: PURCHASE ============ -->
     <section class="page" id="purchase">
-      <p class="page-intro">Từ nhu cầu của khách, hệ thống sinh đơn mua với NCC. <b>Một PO của khách có thể đẻ ra nhiều PO NCC</b> — vì một mã thành phẩm cần mua NVL ở nơi này và thuê gia công ở nơi khác.</p>
+      <p class="page-intro">Từ nhu cầu của khách, hệ thống sinh đơn mua với NCC. <b>Một PO của khách có thể đẻ ra nhiều PO NCC</b>. Mỗi PO NCC theo dõi cả <b>tiền</b>: giá trị → <b>tạm ứng từng lần</b> → còn nợ → <b>nguồn tiền trả</b> (nối với khế ước vay ở mục Nguồn vốn).</p>
 
       <div class="cards">
         <div class="card"><div class="label"><span class="tag direct">Mua thẳng</span></div><div class="val">64.200 <small>đv</small></div><div class="delta flat">nhập kho → giao thẳng</div></div>
@@ -366,8 +369,15 @@
         <div class="card"><div class="label">Phế dự kiến</div><div class="val">3,8 <small>tấn</small></div><div class="delta down">định mức ~3,8%</div></div>
       </div>
 
+      <div class="cards" style="margin-bottom:22px">
+        <div class="card"><div class="label">Tổng giá trị PO NCC</div><div class="val">2,35 <small>tỷ</small></div><div class="delta flat">5 PO NCC</div></div>
+        <div class="card"><div class="label">Đã tạm ứng</div><div class="val" style="color:var(--good)">1,14 <small>tỷ</small></div><div class="delta flat">48,5%</div></div>
+        <div class="card"><div class="label">Còn nợ NCC</div><div class="val" style="color:var(--crit)">1,21 <small>tỷ</small></div><div class="delta down">cần bố trí nguồn</div></div>
+        <div class="card"><div class="label">Chưa có nguồn trả</div><div class="val" style="color:var(--warn)">374 <small>tr</small></div><div class="delta down">1 PO (Việt Thắng)</div></div>
+      </div>
+
       <div class="sec">
-        <div class="sec-head"><h2>Liên kết PO Khách → PO NCC</h2><span class="desc">1 → nhiều</span></div>
+        <div class="sec-head"><h2>Liên kết PO Khách → PO NCC</h2><span class="desc">1 → nhiều • kèm tạm ứng / còn nợ / nguồn trả</span></div>
         <div class="tree" id="po-tree"></div>
       </div>
     </section>
@@ -570,15 +580,15 @@
   // ---------- PO tree ----------
   const tree = [
     {po:"PO-SMC-0726-01", item:"FRA00011475AA070-Full", qty:"31.200 bộ", ncc:[
-      {code:"PONCC-GHODA-118", sup:"GHODA — mua NVL thép ống", type:"direct", amt:"612.000.000"},
-      {code:"PONCC-SOCSON-204", sup:"Cơ khí Sóc Sơn — thuê gia công", type:"proc", amt:"289.000.000"},
+      {code:"PONCC-GHODA-118", sup:"GHODA — mua NVL thép ống", type:"direct", amt:612000000, paid:300000000, times:2, src:"KU-2606-01 · VietinBank"},
+      {code:"PONCC-SOCSON-204", sup:"Cơ khí Sóc Sơn — thuê gia công", type:"proc", amt:289000000, paid:289000000, times:1, src:"Vốn tự có"},
     ]},
     {po:"PO-SMC-0726-02", item:"FRA00011511AB", qty:"39.200 bộ", ncc:[
-      {code:"PONCC-GHODA-119", sup:"GHODA — mua NVL thép ống", type:"direct", amt:"731.000.000"},
-      {code:"PONCC-SOCSON-205", sup:"Cơ khí Sóc Sơn — thuê gia công", type:"proc", amt:"344.000.000"},
+      {code:"PONCC-GHODA-119", sup:"GHODA — mua NVL thép ống", type:"direct", amt:731000000, paid:400000000, times:2, src:"KU-2606-02 · BIDV"},
+      {code:"PONCC-SOCSON-205", sup:"Cơ khí Sóc Sơn — thuê gia công", type:"proc", amt:344000000, paid:150000000, times:1, src:"KU-2605-08 · VietinBank"},
     ]},
     {po:"PO-SMC-0726-03", item:"FRA00011373AA051", qty:"19.200 chiếc", ncc:[
-      {code:"PONCC-VTH-077", sup:"Việt Thắng — mua thẳng thành phẩm", type:"direct", amt:"374.000.000"},
+      {code:"PONCC-VTH-077", sup:"Việt Thắng — mua thẳng thành phẩm", type:"direct", amt:374000000, paid:0, times:0, src:""},
     ]},
   ];
   document.getElementById("po-tree").innerHTML = tree.map(t=>`
@@ -590,12 +600,19 @@
         <span style="margin-left:auto;font-size:12px;color:var(--faint)">${t.ncc.length} PO NCC</span>
       </div>
       <div class="po-ncc"><div class="rail"></div><div>
-        ${t.ncc.map(n=>`<div class="po-ncc-row">
-          <span class="code">${n.code}</span>
-          <span class="sup">${n.sup}</span>
-          ${n.type==='proc'?'<span class="tag proc">Gia công</span>':'<span class="tag direct">Mua thẳng</span>'}
-          <span class="amt">${n.amt} đ</span>
-        </div>`).join("")}
+        ${t.ncc.map(n=>{const owe=n.amt-n.paid;return `<div class="po-ncc-row">
+          <div class="ncc-top">
+            <span class="code">${n.code}</span>
+            <span class="sup">${n.sup}</span>
+            ${n.type==='proc'?'<span class="tag proc">Gia công</span>':'<span class="tag direct">Mua thẳng</span>'}
+            <span class="amt">${nf(n.amt)} đ</span>
+          </div>
+          <div class="payline">
+            <span class="chip flat">Tạm ứng ${nf(n.paid)} đ${n.times?` · ${n.times} lần`:''}</span>
+            <span class="chip ${owe>0?'crit':'good'}">${owe>0?'Còn nợ '+nf(owe)+' đ':'Đã thanh toán đủ'}</span>
+            <span class="chip ${n.src?'info':'warn'}">${n.src?'Nguồn: '+n.src:'Chưa bố trí nguồn'}</span>
+          </div>
+        </div>`}).join("")}
       </div></div>
     </div>`).join("");
 
