@@ -197,6 +197,7 @@
       <button data-p="dash" class="active"><span class="ico">▤</span> Tổng quan</button>
       <div class="group">Đơn hàng &amp; Mua hàng</div>
       <button data-p="orders"><span class="ico">▦</span> Đơn hàng KH (FC + PO)<span class="num">1</span></button>
+      <button data-p="quote"><span class="ico">✎</span> Báo giá</button>
       <button data-p="items"><span class="ico">⬡</span> Danh mục mã hàng</button>
       <button data-p="purchase"><span class="ico">⇄</span> Mua hàng &amp; Gia công<span class="num">2</span></button>
       <div class="group">Vận hành</div>
@@ -206,6 +207,8 @@
       <div class="group">Tài chính</div>
       <button data-p="capital"><span class="ico">◈</span> Nguồn vốn vay<span class="num">4</span></button>
       <button data-p="cashflow"><span class="ico">◐</span> Dòng tiền<span class="num">5</span></button>
+      <div class="group">Hệ thống</div>
+      <button data-p="admin"><span class="ico">⚙</span> Quản trị &amp; Phân quyền</button>
     </nav>
     <div class="foot">Prototype • dữ liệu minh hoạ<br>Tháng 07/2026</div>
   </aside>
@@ -301,38 +304,54 @@
 
     <!-- ============ PAGE: ORDERS (FC + PO) ============ -->
     <section class="page" id="orders">
-      <p class="page-intro">Mỗi mã hàng nhận <b>FC 3 tháng</b> (tổng theo tháng) đi kèm <b>PO chi tiết theo từng ngày</b>. Hệ thống tự quy đổi sang Kg để tính giá. Import trực tiếp từ file Excel hiện tại của khách.</p>
+      <p class="page-intro">Mỗi mã hàng nhận <b>FC 3 tháng</b> (tổng theo tháng) đi kèm <b>PO chi tiết theo từng ngày</b>, có <b>tên khách hàng</b>. Lọc theo <b>Khách hàng</b> / <b>Mã hàng</b> ở góc phải. Quy về Kg để tính giá. Import trực tiếp từ Excel.</p>
 
       <div class="sec">
         <div class="sec-head">
-          <h2>FC 2026 — tổng theo tháng</h2><span class="desc">phiên bản cập nhật 27-Jun</span>
+          <h2>FC 2026 — tổng theo tháng</h2><span class="desc" id="fc-desc">phiên bản cập nhật 27-Jun</span>
           <div class="tools"><button class="btn ghost">⭳ Import Excel</button><button class="btn ghost">↺ So sánh phiên bản FC</button></div>
         </div>
         <div class="tw">
           <table>
-            <thead><tr><th>STT</th><th>Mã hàng</th><th>ĐVT</th><th class="num">Tồn</th><th class="num col-sep">PO+FC T7</th><th class="num">Tháng 8</th><th class="num">Tháng 9</th><th class="num">Tháng 10</th></tr></thead>
+            <thead><tr><th>STT</th><th>Khách hàng</th><th>Mã hàng</th><th>ĐVT</th><th class="num">Tồn</th><th class="num col-sep">PO+FC T7</th><th class="num">Tháng 8</th><th class="num">Tháng 9</th><th class="num">Tháng 10</th></tr></thead>
             <tbody id="fc-body"></tbody>
-            <tr class="total"><td colspan="4">TỔNG</td><td class="num col-sep">203.020</td><td class="num">202.913</td><td class="num">299.853</td><td class="num">277.540</td></tr>
+            <tr class="total" id="fc-total"></tr>
           </table>
         </div>
       </div>
 
       <div class="sec">
         <div class="sec-head">
-          <h2>PO chi tiết theo ngày — mã FRA00011475AA070-Full</h2><span class="desc">bộ • giá theo Kg</span>
+          <h2>PO chi tiết theo ngày — ma trận mã × ngày</h2><span class="desc" id="matrix-desc">tháng 7 • mỗi mã 1 dòng</span>
           <div class="tools"><span class="chip info">PO + FC kèm theo</span></div>
         </div>
         <div class="tw">
           <table class="day-grid">
-            <thead><tr id="day-head"></tr></thead>
-            <tbody><tr id="day-row"></tr></tbody>
+            <thead><tr id="matrix-head"></tr></thead>
+            <tbody id="matrix-body"></tbody>
           </table>
         </div>
         <div class="legend">
           <span><i style="background:var(--accent-soft)"></i> Ngày có PO chốt</span>
           <span><i style="background:var(--surface-2)"></i> Nghỉ / không giao</span>
-          <span class="demo-flag">— tái hiện đúng lưới ngày 1→31 trong file SOMECO</span>
+          <span class="demo-flag">— mỗi mã hàng là 1 dòng, cột là ngày 1→31 (như file SOMECO)</span>
         </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>So sánh phiên bản FC — SOMECO</h2><span class="desc">FC cập nhật hằng tháng • lưu lịch sử để so sánh</span>
+          <div class="tools"><span class="chip info">Bản 27-May → 27-Jun</span></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Mã hàng</th><th class="num">T7 (bản 27-May)</th><th class="num">T7 (bản 27-Jun)</th><th class="num">Chênh lệch</th><th class="num">T8 (27-May)</th><th class="num">T8 (27-Jun)</th><th class="num">Chênh lệch</th></tr></thead>
+          <tbody>
+            <tr><td class="code">FRA00011475AA070-Full</td><td class="num">28.800</td><td class="num">31.200</td><td class="num" style="color:var(--good);font-weight:600">+2.400</td><td class="num">54.000</td><td class="num">56.860</td><td class="num" style="color:var(--good);font-weight:600">+2.860</td></tr>
+            <tr><td class="code">FRA00011464AA</td><td class="num">42.000</td><td class="num">39.120</td><td class="num" style="color:var(--crit);font-weight:600">−2.880</td><td class="num">33.000</td><td class="num">32.320</td><td class="num" style="color:var(--crit);font-weight:600">−680</td></tr>
+            <tr><td class="code">FRA00011511AB</td><td class="num">36.000</td><td class="num">39.200</td><td class="num" style="color:var(--good);font-weight:600">+3.200</td><td class="num">40.000</td><td class="num">38.148</td><td class="num" style="color:var(--crit);font-weight:600">−1.852</td></tr>
+            <tr><td class="code">FRA00011447AA051</td><td class="num">45.000</td><td class="num">47.800</td><td class="num" style="color:var(--good);font-weight:600">+2.800</td><td class="num">41.000</td><td class="num">39.985</td><td class="num" style="color:var(--crit);font-weight:600">−1.015</td></tr>
+          </tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Mỗi lần khách gửi FC mới, hệ thống lưu thành 1 phiên bản; so sánh để thấy nhu cầu tăng/giảm theo từng mã, từng tháng — phục vụ điều chỉnh mua hàng &amp; dòng tiền.</span></div>
       </div>
     </section>
 
@@ -398,7 +417,7 @@
         </div>
         <div class="tw">
           <table>
-            <thead><tr><th>STT</th><th>Mã hàng / Vật tư</th><th>ĐVT</th><th class="num col-sep">PO+FC T7</th><th class="num">Tháng 8</th><th class="num">Tháng 9</th><th class="num">Tháng 10</th></tr></thead>
+            <thead><tr><th>STT</th><th>Tên NCC</th><th>Mã hàng / Vật tư</th><th>ĐVT</th><th class="num col-sep">PO+FC T7</th><th class="num">Tháng 8</th><th class="num">Tháng 9</th><th class="num">Tháng 10</th></tr></thead>
             <tbody id="ncc-fc-body"></tbody>
             <tr class="total" id="ncc-fc-total"></tr>
           </table>
@@ -407,11 +426,11 @@
       </div>
 
       <div class="sec">
-        <div class="sec-head"><h2 id="ncc-day-title">PO chi tiết theo ngày — NCC</h2><span class="desc" id="ncc-day-desc"></span>
+        <div class="sec-head"><h2>PO chi tiết theo ngày — ma trận mã × ngày (giao NCC)</h2><span class="desc" id="ncc-day-desc"></span>
           <div class="tools"><span class="chip info">NCC đảm bảo tồn 3 ngày</span></div>
         </div>
-        <div class="tw"><table class="day-grid"><thead><tr id="ncc-day-head"></tr></thead><tbody><tr id="ncc-day-row"></tr></tbody></table></div>
-        <div class="legend"><span class="demo-flag">Lưới ngày giống bên khách — lượng giao cho NCC theo từng ngày trong tháng.</span></div>
+        <div class="tw"><table class="day-grid"><thead><tr id="ncc-matrix-head"></tr></thead><tbody id="ncc-matrix-body"></tbody></table></div>
+        <div class="legend"><span class="demo-flag">Mỗi mã / vật tư là 1 dòng, cột là ngày 1→31 — lượng Tâm Hợp giao cho NCC theo ngày.</span></div>
       </div>
 
       <div class="sec">
@@ -428,7 +447,7 @@
         <div class="sec-head"><h2>Bảng cân đối giao nhận — tháng 07/2026</h2><span class="desc">theo mã hàng</span></div>
         <div class="tw">
           <table>
-            <thead><tr><th>Mã hàng</th><th class="num">Cần giao (PO)</th><th class="num">Đã đặt NCC</th><th class="num">Đã nhận</th><th class="num">Đã giao KH</th><th style="width:180px">Hoàn thành</th><th class="num">Còn thiếu</th></tr></thead>
+            <thead><tr><th>Mã hàng</th><th class="num col-sep">FC KH</th><th class="num">Cần giao (PO)</th><th class="num col-sep">Đã đặt NCC</th><th class="num">Đã nhận</th><th class="num">FC đã giao NCC</th><th class="num col-sep">Đã giao KH</th><th style="width:150px">Hoàn thành</th><th class="num">Còn thiếu</th></tr></thead>
             <tbody id="deliv-body"></tbody>
           </table>
         </div>
@@ -500,35 +519,67 @@
           </tbody>
         </table></div>
       </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Công nợ cước vận chuyển — Nhà xe</h2><span class="desc">tháng 7</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>Nhà xe</th><th class="num">Số chuyến</th><th class="num">Tổng cước (đ)</th><th class="num">Đã trả</th><th class="num">Còn nợ</th><th>Hạn TT</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>VT Hoàng Long</td><td class="num">18</td><td class="num">52.400.000</td><td class="num">30.000.000</td><td class="num">22.400.000</td><td>15/07/26</td><td><span class="chip info">Trong hạn</span></td></tr>
+            <tr><td>VT Tín Phát</td><td class="num">9</td><td class="num">23.800.000</td><td class="num">0</td><td class="num">23.800.000</td><td>30/06/26</td><td><span class="chip crit">Quá hạn 1 ngày</span></td></tr>
+            <tr><td>Xe Tâm Hợp (nội bộ)</td><td class="num">15</td><td class="num">10.200.000</td><td class="num">10.200.000</td><td class="num">0</td><td>—</td><td><span class="chip good">Nội bộ</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Cước chuyển vào dòng tiền (mục Dự chi). Nhà xe ngoài có công nợ &amp; hạn thanh toán riêng.</span></div>
+      </div>
     </section>
 
     <!-- ============ PAGE: DEBT ============ -->
     <section class="page" id="debt">
-      <p class="page-intro">Theo dõi công nợ <b>tiền</b> (phải thu KH / phải trả NCC) để phục vụ dòng tiền. Riêng <b>"đối trừ"</b> theo chốt với khách là <b>đối chiếu lượng hàng</b> (đã giao – đã nhận), không đối trừ tiền.</p>
+      <p class="page-intro">Công nợ <b>theo từng đơn</b>: phải thu KH (đến hạn / quá hạn / <b>lãi phạt trả chậm</b>) và phải trả NCC (đã tạm ứng chưa / thanh toán chưa / nguồn). Riêng <b>"đối trừ"</b> là <b>đối chiếu lượng hàng</b> (đã giao – đã nhận), không đối trừ tiền.</p>
 
       <div class="note info"><span class="ico">✓</span><div><b>Đã chốt:</b> "đối trừ" = <b>đối chiếu lượng hàng</b> theo từng mã, ở cả 2 vế — bên mình với khách, và bên mình với NCC.</div></div>
 
-      <div class="two-col">
-        <div class="sec">
-          <div class="sec-head"><h2>Phải thu — Khách hàng</h2></div>
-          <div class="tw"><table>
-            <thead><tr><th>Khách</th><th class="num">Đã giao (đ)</th><th class="num">Đã thu</th><th class="num">Còn lại</th><th>Hạn</th></tr></thead>
-            <tbody>
-              <tr><td>SOMECO</td><td class="num">4.820.000.000</td><td class="num">3.100.000.000</td><td class="num">1.720.000.000</td><td><span class="chip good">Trong hạn</span></td></tr>
-              <tr><td>Cơ khí Sóc Sơn</td><td class="num">980.000.000</td><td class="num">500.000.000</td><td class="num">480.000.000</td><td><span class="chip warn">5 ngày</span></td></tr>
-            </tbody>
-          </table></div>
+      <div class="sec">
+        <div class="sec-head"><h2>Phải thu — Khách hàng (theo từng đơn / hóa đơn)</h2><span class="desc">đến hạn • quá hạn • lãi phạt trả chậm</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>HĐ / Đơn</th><th>Khách</th><th class="num">Giá trị (đ)</th><th class="num">Đã thu</th><th class="num">Còn lại</th><th>Hạn TT</th><th class="num">Lãi phạt trả chậm</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">HĐ-SMC-0625</td><td>SOMECO</td><td class="num">1.820.000.000</td><td class="num">1.820.000.000</td><td class="num">0</td><td>20/06/26</td><td class="num muted">—</td><td><span class="chip good">Đã thu đủ</span></td></tr>
+            <tr><td class="code">HĐ-SMC-0701</td><td>SOMECO</td><td class="num">1.560.000.000</td><td class="num">800.000.000</td><td class="num">760.000.000</td><td>10/07/26</td><td class="num muted">—</td><td><span class="chip info">Chưa tới hạn</span></td></tr>
+            <tr><td class="code">HĐ-SMC-0615</td><td>SOMECO</td><td class="num">980.000.000</td><td class="num">0</td><td class="num">980.000.000</td><td>25/06/26</td><td class="num" style="color:var(--crit);font-weight:600">+4.165.000</td><td><span class="chip crit">Quá hạn 5 ngày</span></td></tr>
+            <tr><td class="code">HĐ-THC-0628</td><td>THACO Trường Hải</td><td class="num">540.000.000</td><td class="num">0</td><td class="num">540.000.000</td><td>28/06/26</td><td class="num" style="color:var(--crit);font-weight:600">+918.000</td><td><span class="chip crit">Quá hạn 2 ngày</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Lãi phạt trả chậm = số tiền còn lại × lãi suất phạt × số ngày quá hạn (lãi suất phạt khai báo theo hợp đồng từng khách).</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Phải trả — NCC (theo từng đơn PO NCC)</h2><span class="desc">đã tạm ứng chưa • thanh toán chưa • nguồn</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>PO NCC</th><th>NCC</th><th class="num">Giá trị (đ)</th><th class="num">Đã tạm ứng</th><th class="num">Còn nợ</th><th>Hạn</th><th>Nguồn trả</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">PONCC-GHODA-118</td><td>GHODA</td><td class="num">612.000.000</td><td class="num">300.000.000 <span class="demo-flag">·2 lần</span></td><td class="num">312.000.000</td><td>12/07/26</td><td class="muted">KU-2606-01</td><td><span class="chip warn">Ứng 1 phần</span></td></tr>
+            <tr><td class="code">PONCC-SOCSON-204</td><td>Cơ khí Sóc Sơn</td><td class="num">289.000.000</td><td class="num">289.000.000 <span class="demo-flag">·1 lần</span></td><td class="num">0</td><td>—</td><td class="muted">Vốn tự có</td><td><span class="chip good">Đã thanh toán đủ</span></td></tr>
+            <tr><td class="code">PONCC-GHODA-119</td><td>GHODA</td><td class="num">731.000.000</td><td class="num">400.000.000 <span class="demo-flag">·2 lần</span></td><td class="num">331.000.000</td><td>15/07/26</td><td class="muted">KU-2606-02</td><td><span class="chip warn">Ứng 1 phần</span></td></tr>
+            <tr><td class="code">PONCC-VTH-077</td><td>Việt Thắng</td><td class="num">374.000.000</td><td class="num">0</td><td class="num">374.000.000</td><td>22/07/26</td><td style="color:var(--warn)">Chưa bố trí</td><td><span class="chip crit">Chưa tạm ứng</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Lịch sử tạm ứng — PONCC-GHODA-118</h2><span class="desc">từng lần • 1 đơn có thể trả từ nhiều nguồn</span>
+          <div class="tools"><button class="btn primary">＋ Thêm lần tạm ứng</button></div>
         </div>
-        <div class="sec">
-          <div class="sec-head"><h2>Phải trả — Nhà cung cấp</h2></div>
-          <div class="tw"><table>
-            <thead><tr><th>NCC</th><th class="num">Đã nhận (đ)</th><th class="num">Đã trả</th><th class="num">Còn lại</th><th>Hạn</th></tr></thead>
-            <tbody>
-              <tr><td>GHODA (NVL thép)</td><td class="num">2.140.000.000</td><td class="num">1.200.000.000</td><td class="num">940.000.000</td><td><span class="chip crit">Quá hạn 2d</span></td></tr>
-              <tr><td>Cơ khí Sóc Sơn (gia công)</td><td class="num">1.560.000.000</td><td class="num">900.000.000</td><td class="num">660.000.000</td><td><span class="chip good">Trong hạn</span></td></tr>
-            </tbody>
-          </table></div>
-        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Lần</th><th>Ngày</th><th class="num">Số tiền (đ)</th><th>Nguồn vốn</th><th>Hình thức</th><th>Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td class="num muted">1</td><td>02/07/26</td><td class="num">150.000.000</td><td>KU-2606-01 · VietinBank</td><td>Chuyển khoản</td><td class="muted">Ứng đợt 1</td></tr>
+            <tr><td class="num muted">2</td><td>05/07/26</td><td class="num">150.000.000</td><td>Vốn tự có</td><td>Chuyển khoản</td><td class="muted">Ứng đợt 2</td></tr>
+            <tr class="total"><td colspan="2">TỔNG ĐÃ ỨNG</td><td class="num">300.000.000</td><td>2 nguồn</td><td colspan="2"></td></tr>
+          </tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Mỗi PO NCC có nhật ký tạm ứng riêng; một đơn có thể ứng nhiều lần từ nhiều nguồn vốn khác nhau.</span></div>
       </div>
 
       <div class="sec">
@@ -591,11 +642,83 @@
             <tr><td>Số dư đầu kỳ</td><td class="num">1.850</td><td class="num">3.950</td><td class="num">3.150</td><td class="num">4.550</td></tr>
             <tr><td>(+) Thu từ khách</td><td class="num" style="color:var(--good)">5.400</td><td class="num" style="color:var(--good)">4.800</td><td class="num" style="color:var(--good)">7.100</td><td class="num" style="color:var(--good)">6.600</td></tr>
             <tr><td>(−) Trả NCC</td><td class="num" style="color:var(--crit)">3.100</td><td class="num" style="color:var(--crit)">5.400</td><td class="num" style="color:var(--crit)">5.500</td><td class="num" style="color:var(--crit)">5.300</td></tr>
-            <tr><td>(−) Lãi &amp; phí vay</td><td class="num" style="color:var(--crit)">200</td><td class="num" style="color:var(--crit)">200</td><td class="num" style="color:var(--crit)">200</td><td class="num" style="color:var(--crit)">200</td></tr>
+            <tr><td>(−) Lãi vay</td><td class="num" style="color:var(--crit)">150</td><td class="num" style="color:var(--crit)">155</td><td class="num" style="color:var(--crit)">160</td><td class="num" style="color:var(--crit)">150</td></tr>
+            <tr><td>(−) Phí vay (thu xếp / giải ngân)</td><td class="num" style="color:var(--crit)">50</td><td class="num" style="color:var(--crit)">45</td><td class="num" style="color:var(--crit)">40</td><td class="num" style="color:var(--crit)">50</td></tr>
             <tr class="total"><td>Số dư cuối kỳ</td><td class="num">3.950</td><td class="num">3.150</td><td class="num">4.550</td><td class="num">5.650</td></tr>
           </tbody>
         </table></div>
         <div class="legend"><span class="demo-flag">Đơn vị: triệu đồng • cập nhật tự động khi FC/PO thay đổi</span></div>
+      </div>
+    </section>
+
+    <!-- ============ PAGE: QUOTE (Báo giá) ============ -->
+    <section class="page" id="quote">
+      <p class="page-intro">Lập <b>báo giá theo từng đơn</b> (đơn giá theo Kg) kèm điều kiện: <b>leadtime, điều khoản thanh toán, MOQ, tính chất hàng</b>, hiệu lực báo giá. Chốt báo giá → sinh thành đơn hàng.</p>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Danh sách báo giá</h2><span class="desc">theo đơn / khách</span>
+          <div class="tools"><button class="btn primary">＋ Lập báo giá</button></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Số báo giá</th><th>Ngày</th><th>Khách</th><th class="num">Số mã</th><th class="num">Tổng giá trị (đ)</th><th>Hiệu lực</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td class="code">BG-2607-014</td><td>26/07/26</td><td>SOMECO</td><td class="num">5</td><td class="num">2.640.000.000</td><td>đến 31/08/26</td><td><span class="chip good">Đã chốt → đơn</span></td></tr>
+            <tr><td class="code">BG-2607-015</td><td>27/07/26</td><td>THACO Trường Hải</td><td class="num">2</td><td class="num">980.000.000</td><td>đến 27/08/26</td><td><span class="chip warn">Đã gửi, chờ duyệt</span></td></tr>
+            <tr><td class="code">BG-2607-016</td><td>28/07/26</td><td>Khách mới — Cơ khí Đông Anh</td><td class="num">3</td><td class="num muted">đang soạn</td><td>—</td><td><span class="chip flat">Nháp</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Chi tiết báo giá — BG-2607-014 (SOMECO)</h2><span class="desc">đơn giá theo Kg + điều kiện</span>
+          <div class="tools"><button class="btn ghost">⭱ In báo giá</button><button class="btn primary">Chốt → tạo đơn</button></div>
+        </div>
+        <div class="sec-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 28px">
+          <div><div class="demo-flag">Leadtime</div><div style="font-weight:600">15 ngày kể từ PO</div></div>
+          <div><div class="demo-flag">Điều khoản thanh toán</div><div style="font-weight:600">30% tạm ứng · 70% sau giao 30 ngày</div></div>
+          <div><div class="demo-flag">MOQ</div><div style="font-weight:600">5.000 cái / mã / lần</div></div>
+          <div><div class="demo-flag">Tính chất hàng</div><div style="font-weight:600">Gia công theo bản vẽ, thép STAM390G</div></div>
+          <div><div class="demo-flag">Hiệu lực báo giá</div><div style="font-weight:600">đến 31/08/2026</div></div>
+          <div><div class="demo-flag">Lãi phạt trả chậm</div><div style="font-weight:600">0,05% / ngày</div></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Mã hàng</th><th>ĐVT</th><th class="num">Định mức Kg/cái</th><th class="num">Đơn giá (đ/Kg)</th><th class="num">Đơn giá/cái (≈)</th><th>Điều kiện riêng</th></tr></thead>
+          <tbody>
+            <tr><td class="code">FRA00011475AA070-Full</td><td>bộ</td><td class="num">0,92</td><td class="num">21.500</td><td class="num">19.780</td><td class="muted">—</td></tr>
+            <tr><td class="code">FRA00011464AA</td><td>bộ</td><td class="num">0,74</td><td class="num">20.800</td><td class="num">15.392</td><td class="muted">—</td></tr>
+            <tr><td class="code">FRA00011511AB</td><td>bộ</td><td class="num">0,88</td><td class="num">21.200</td><td class="num">18.656</td><td class="muted">MOQ 3.000</td></tr>
+            <tr><td class="code">FRA00011860AA</td><td>chiếc</td><td class="num">1,18</td><td class="num">22.100</td><td class="num">26.078</td><td class="muted">3 công đoạn</td></tr>
+            <tr><td class="code">FRA00011447AA051</td><td>chiếc</td><td class="num">0,69</td><td class="num">20.300</td><td class="num">14.007</td><td class="muted">—</td></tr>
+          </tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Giá chốt theo Kg; đơn giá/cái chỉ để tham khảo (= Kg/cái × đơn giá/Kg). Khi chốt, báo giá khoá thành đơn hàng + áp điều kiện.</span></div>
+      </div>
+    </section>
+
+    <!-- ============ PAGE: ADMIN (Quản trị & Phân quyền) ============ -->
+    <section class="page" id="admin">
+      <p class="page-intro">Quản trị <b>người dùng</b> &amp; <b>phân quyền theo vai trò</b> — mở cho 3–4 nhân viên. Mỗi vai trò chỉ xem/sửa được những module phù hợp.</p>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Người dùng</h2><div class="tools"><button class="btn primary">＋ Thêm người dùng</button></div></div>
+        <div class="tw"><table>
+          <thead><tr><th>Họ tên</th><th>Email / SĐT</th><th>Vai trò</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>Đỗ Văn Sơn</td><td class="muted">son@tamhop.vn</td><td><span class="chip info">Giám đốc</span></td><td><span class="chip good">Hoạt động</span></td></tr>
+            <tr><td>Nguyễn Thị Hoa</td><td class="muted">hoa@tamhop.vn</td><td><span class="chip info">Kế toán</span></td><td><span class="chip good">Hoạt động</span></td></tr>
+            <tr><td>Trần Văn Bình</td><td class="muted">binh@tamhop.vn</td><td><span class="chip info">Mua hàng</span></td><td><span class="chip good">Hoạt động</span></td></tr>
+            <tr><td>Lê Thị Mai</td><td class="muted">mai@tamhop.vn</td><td><span class="chip info">Bán hàng</span></td><td><span class="chip good">Hoạt động</span></td></tr>
+            <tr><td>Phạm Văn Tú</td><td class="muted">tu@tamhop.vn</td><td><span class="chip info">Kho / Vận chuyển</span></td><td><span class="chip flat">Tạm khoá</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Ma trận phân quyền — Vai trò × Module</h2><span class="desc">Sửa = xem &amp; chỉnh • Xem = chỉ đọc • — = không truy cập</span></div>
+        <div class="tw"><table id="perm-table">
+          <thead><tr><th>Vai trò</th><th>Đơn hàng / Báo giá</th><th>Mua hàng &amp; NCC</th><th>Giao nhận / Vận chuyển</th><th>Công nợ</th><th>Nguồn vốn / Dòng tiền</th><th>Quản trị</th></tr></thead>
+          <tbody id="perm-body"></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -685,20 +808,40 @@
   fItem.addEventListener("change",renderDash);
   fillItems(); renderDash();
 
-  // ---------- FC body ----------
-  document.getElementById("fc-body").innerHTML = items.map(it=>`
-    <tr><td class="num muted">${it.stt}</td><td class="code">${it.code}</td><td>${it.u}</td>
-    <td class="num">${it.ton?nf(it.ton):'—'}</td>
-    <td class="num col-sep" style="font-weight:700">${nf(it.po)}</td>
-    <td class="num">${nf(it.t8)}</td><td class="num">${nf(it.t9)}</td><td class="num">${nf(it.t10)}</td></tr>`).join("");
-
-  // ---------- day grid (mã 1) ----------
+  // ---------- ngày + mẫu nhịp giao (dùng cho cả Đơn hàng KH và Kế hoạch NCC) ----------
   const days = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"];
   const dvals = [1200,1200,1200,0,0,2400,1200,1200,1200,1200,1200,0,1200,1200,1200,1200,1200,0,1200,1200,1200,1200,1200,1200,0,1200,1200,1200,1200,600,0];
-  document.getElementById("day-head").innerHTML = days.map(d=>`<th class="num">${d}</th>`).join("");
-  document.getElementById("day-row").innerHTML = dvals.map(v=>
-    v? `<td class="num" style="background:var(--accent-soft)">${nf(v)}</td>` : `<td class="num muted" style="background:var(--surface-2)">–</td>`
-  ).join("");
+  const dmask = [1,1,1,0,0,2,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,0,1,1,1,1,.5,0];
+
+  // ---------- Đơn hàng KH: FC (có tên KH) + ma trận mã × ngày ----------
+  const SOMECO_BASE = [1200,1800,800,600,1500,400,1800];
+  const orderRows = [
+    ...items.map((it,i)=>({cust:"SOMECO", code:it.code, u:it.u, ton:it.ton, t7:it.po, t8:it.t8, t9:it.t9, t10:it.t10, base:SOMECO_BASE[i]})),
+    {cust:"THACO Trường Hải", code:"TRC-2208-01", u:"bộ",   ton:400, t7:38000, t8:36000, t9:42000, t10:40000, base:2200},
+    {cust:"THACO Trường Hải", code:"TRC-2208-02", u:"chiếc", ton:300, t7:26480, t8:24000, t9:30000, t10:28000, base:1500},
+    {cust:"Khách khác",       code:"KH-A-2607-01", u:"bộ",   ton:0,   t7:18500, t8:17000, t9:19000, t10:18000, base:1100},
+    {cust:"Khách khác",       code:"KH-B-2607-01", u:"chiếc", ton:200, t7:14000, t8:13000, t9:15000, t10:14500, base:850},
+  ];
+  function renderOrders(){
+    const c=fCust.value, code=fItem.value;
+    const rows=orderRows.filter(r=>(!c||r.cust===c)&&(!code||r.code===code));
+    document.getElementById("fc-body").innerHTML = rows.map((r,i)=>`<tr>
+      <td class="num muted">${i+1}</td><td>${r.cust}</td><td class="code">${r.code}</td><td>${r.u}</td>
+      <td class="num">${r.ton?nf(r.ton):'—'}</td>
+      <td class="num col-sep" style="font-weight:700">${nf(r.t7)}</td><td class="num">${nf(r.t8)}</td><td class="num">${nf(r.t9)}</td><td class="num">${nf(r.t10)}</td></tr>`).join("");
+    const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+    document.getElementById("fc-total").innerHTML=`<td colspan="5">TỔNG (${rows.length} mã)</td><td class="num col-sep">${nf(sum("t7"))}</td><td class="num">${nf(sum("t8"))}</td><td class="num">${nf(sum("t9"))}</td><td class="num">${nf(sum("t10"))}</td>`;
+    document.getElementById("matrix-head").innerHTML = `<th style="text-align:left">Mã hàng</th>` + days.map(d=>`<th class="num">${d}</th>`).join("");
+    document.getElementById("matrix-body").innerHTML = rows.map(r=>{
+      const cells=dmask.map(m=>{const v=Math.round(r.base*m); return m? `<td class="num" style="background:var(--accent-soft)">${nf(v)}</td>` : `<td class="num muted" style="background:var(--surface-2)">–</td>`;}).join("");
+      return `<tr><td class="code">${r.code}</td>${cells}</tr>`;
+    }).join("");
+    document.getElementById("fc-desc").textContent=`bản 27-Jun • ${c||"tất cả khách"}${code?" • "+code:""}`;
+    document.getElementById("matrix-desc").textContent=`tháng 7 • ${rows.length} mã • mỗi mã 1 dòng`;
+  }
+  fCust.addEventListener("change",renderOrders);
+  fItem.addEventListener("change",renderOrders);
+  renderOrders();
 
   // ---------- items table ----------
   document.getElementById("items-body").innerHTML = items.map(it=>`
@@ -751,11 +894,14 @@
   // ---------- delivery balance ----------
   document.getElementById("deliv-body").innerHTML = items.map((it,i)=>{
     const d=delivered[i];
+    const fcKH = Math.round(it.po*1.08), fcNCC = Math.round(it.po*1.05);
     const ordered = Math.round(it.po*0.92), received=Math.round(it.po*0.80), shipped=Math.round(it.po*d/100);
     const missing = it.po-shipped;
     const barc = d>=70?"var(--good)":d>=45?"var(--warn)":"var(--crit)";
     return `<tr><td class="code">${it.code}</td>
-      <td class="num">${nf(it.po)}</td><td class="num">${nf(ordered)}</td><td class="num">${nf(received)}</td><td class="num">${nf(shipped)}</td>
+      <td class="num col-sep muted">${nf(fcKH)}</td><td class="num">${nf(it.po)}</td>
+      <td class="num col-sep">${nf(ordered)}</td><td class="num">${nf(received)}</td><td class="num muted">${nf(fcNCC)}</td>
+      <td class="num col-sep">${nf(shipped)}</td>
       <td><div class="mini"><div class="bar"><i style="width:${d}%;background:${barc}"></i></div><span class="pct">${d}%</span></div></td>
       <td class="num" style="color:${missing>0?'var(--crit)':'var(--good)'};font-weight:600">${nf(missing)}</td></tr>`;
   }).join("");
@@ -773,37 +919,33 @@
       <td><span class="chip ${onHand>0?'info':'flat'}">${nf(onHand)} ${it.u}</span></td></tr>`;
   }).join("");
 
-  // ---------- kế hoạch giao NCC (FC + PO), nhiều NCC ----------
-  const nccPlan = {
-    "Cơ khí Sóc Sơn — gia công": {rows:[
-      {code:"FRA00011475AA070-Full", u:"bộ",   t7:31200, t8:56860, t9:65700, t10:63800},
-      {code:"FRA00011464AA",        u:"bộ",   t7:39120, t8:32320, t9:38000, t10:32240},
-      {code:"FRA00011860AA",        u:"chiếc", t7:16100, t8:17000, t9:23793, t10:21280},
-      {code:"FRA00011511AB",        u:"bộ",   t7:39200, t8:38148, t9:65640, t10:63730},
-      {code:"FRA00011447AA051",     u:"chiếc", t7:47800, t8:39985, t9:65640, t10:63830},
-    ]},
-    "GHODA — NVL thép": {rows:[
-      {code:"Thép ống ⌀28.6×2.0", u:"kg", t7:88000, t8:96000, t9:120000, t10:118000},
-      {code:"Thép ống ⌀22×2.0",   u:"kg", t7:64000, t8:58000, t9:92000,  t10:90000},
-      {code:"Thép tấm 2.0",       u:"kg", t7:19000, t8:20000, t9:28000,  t10:25000},
-    ]},
-    "Việt Thắng — mua thẳng": {rows:[
-      {code:"FRA00011373AA051", u:"chiếc", t7:19200, t8:15800, t9:19000, t10:16100},
-      {code:"FRA00011370AA",    u:"bộ",   t7:10400, t8:22800, t9:22080, t10:16560},
-    ]},
-  };
+  // ---------- kế hoạch giao NCC (FC + PO) — nhiều NCC, có Tên NCC + ma trận ----------
+  const nccRows = [
+    {ncc:"Cơ khí Sóc Sơn — gia công", code:"FRA00011475AA070-Full", u:"bộ",   t7:31200, t8:56860, t9:65700, t10:63800, base:1200},
+    {ncc:"Cơ khí Sóc Sơn — gia công", code:"FRA00011464AA",        u:"bộ",   t7:39120, t8:32320, t9:38000, t10:32240, base:1800},
+    {ncc:"Cơ khí Sóc Sơn — gia công", code:"FRA00011860AA",        u:"chiếc", t7:16100, t8:17000, t9:23793, t10:21280, base:600},
+    {ncc:"Cơ khí Sóc Sơn — gia công", code:"FRA00011511AB",        u:"bộ",   t7:39200, t8:38148, t9:65640, t10:63730, base:1500},
+    {ncc:"Cơ khí Sóc Sơn — gia công", code:"FRA00011447AA051",     u:"chiếc", t7:47800, t8:39985, t9:65640, t10:63830, base:1800},
+    {ncc:"GHODA — NVL thép", code:"Thép ống ⌀28.6×2.0", u:"kg", t7:88000, t8:96000, t9:120000, t10:118000, base:3400},
+    {ncc:"GHODA — NVL thép", code:"Thép ống ⌀22×2.0",   u:"kg", t7:64000, t8:58000, t9:92000,  t10:90000,  base:2460},
+    {ncc:"GHODA — NVL thép", code:"Thép tấm 2.0",       u:"kg", t7:19000, t8:20000, t9:28000,  t10:25000,  base:730},
+    {ncc:"Việt Thắng — mua thẳng", code:"FRA00011373AA051", u:"chiếc", t7:19200, t8:15800, t9:19000, t10:16100, base:800},
+    {ncc:"Việt Thắng — mua thẳng", code:"FRA00011370AA",    u:"bộ",   t7:10400, t8:22800, t9:22080, t10:16560, base:400},
+  ];
+  const nccList=[...new Set(nccRows.map(r=>r.ncc))];
   const fNcc=document.getElementById("f-ncc");
-  fNcc.innerHTML=Object.keys(nccPlan).map(n=>`<option value="${n}">${n}</option>`).join("");
+  fNcc.innerHTML=`<option value="">Tất cả NCC ▾</option>`+nccList.map(n=>`<option value="${n}">${n}</option>`).join("");
   function renderNcc(){
-    const n=fNcc.value, rows=nccPlan[n].rows, sum=k=>rows.reduce((s,r)=>s+r[k],0);
-    document.getElementById("ncc-fc-body").innerHTML=rows.map((r,i)=>`<tr><td class="num muted">${i+1}</td><td class="code">${r.code}</td><td>${r.u}</td>
+    const n=fNcc.value, rows=nccRows.filter(r=>!n||r.ncc===n), sum=k=>rows.reduce((s,r)=>s+r[k],0);
+    document.getElementById("ncc-fc-body").innerHTML=rows.map((r,i)=>`<tr><td class="num muted">${i+1}</td><td class="muted">${r.ncc.split(" — ")[0]}</td><td class="code">${r.code}</td><td>${r.u}</td>
       <td class="num col-sep" style="font-weight:700">${nf(r.t7)}</td><td class="num">${nf(r.t8)}</td><td class="num">${nf(r.t9)}</td><td class="num">${nf(r.t10)}</td></tr>`).join("");
-    document.getElementById("ncc-fc-total").innerHTML=`<td colspan="3">TỔNG (${rows[0].u})</td><td class="num col-sep">${nf(sum("t7"))}</td><td class="num">${nf(sum("t8"))}</td><td class="num">${nf(sum("t9"))}</td><td class="num">${nf(sum("t10"))}</td>`;
-    const first=rows[0];
-    document.getElementById("ncc-day-title").textContent=`PO chi tiết theo ngày — ${first.code}`;
-    document.getElementById("ncc-day-desc").textContent=`${n} • ${first.u}`;
-    document.getElementById("ncc-day-head").innerHTML=days.map(d=>`<th class="num">${d}</th>`).join("");
-    document.getElementById("ncc-day-row").innerHTML=dvals.map(v=>v?`<td class="num" style="background:var(--accent-soft)">${nf(v)}</td>`:`<td class="num muted" style="background:var(--surface-2)">–</td>`).join("");
+    document.getElementById("ncc-fc-total").innerHTML=`<td colspan="4">TỔNG (${rows.length} mã)</td><td class="num col-sep">${nf(sum("t7"))}</td><td class="num">${nf(sum("t8"))}</td><td class="num">${nf(sum("t9"))}</td><td class="num">${nf(sum("t10"))}</td>`;
+    document.getElementById("ncc-day-desc").textContent=`${n||"tất cả NCC"} • ${rows.length} mã • tháng 7`;
+    document.getElementById("ncc-matrix-head").innerHTML=`<th style="text-align:left">Mã hàng / Vật tư</th>`+days.map(d=>`<th class="num">${d}</th>`).join("");
+    document.getElementById("ncc-matrix-body").innerHTML=rows.map(r=>{
+      const cells=dmask.map(m=>{const v=Math.round(r.base*m);return m?`<td class="num" style="background:var(--accent-soft)">${nf(v)}</td>`:`<td class="num muted" style="background:var(--surface-2)">–</td>`;}).join("");
+      return `<tr><td class="code">${r.code}</td>${cells}</tr>`;
+    }).join("");
   }
   fNcc.addEventListener("change",renderNcc);
   renderNcc();
@@ -821,10 +963,24 @@
     <td class="num">${s.sl}</td><td class="num" style="font-weight:600">${s.kg}</td><td>${s.car}</td><td class="num">${s.fee}</td>
     <td><span class="chip ${s.st[0]}">${s.st[1]}</span></td></tr>`).join("");
 
+  // ---------- ma trận phân quyền ----------
+  const PERM = {E:'<span class="chip good">Sửa</span>', V:'<span class="chip info">Xem</span>', N:'<span class="muted">—</span>'};
+  const perms = [
+    ["Giám đốc",         "E","E","E","E","E","E"],
+    ["Kế toán",          "V","V","V","E","E","V"],
+    ["Bán hàng",         "E","V","V","V","N","N"],
+    ["Mua hàng",         "V","E","V","V","V","N"],
+    ["Kho / Vận chuyển", "V","V","E","N","N","N"],
+  ];
+  document.getElementById("perm-body").innerHTML = perms.map(r=>
+    `<tr><td style="font-weight:600">${r[0]}</td>`+r.slice(1).map(c=>`<td>${PERM[c]}</td>`).join("")+`</tr>`
+  ).join("");
+
   // ---------- navigation ----------
   const titles = {
     dash:["Điều hành","Tổng quan"], orders:["Đơn hàng & Mua hàng","Đơn hàng Khách hàng (FC + PO)"],
     items:["Đơn hàng & Mua hàng","Danh mục mã hàng"], purchase:["Đơn hàng & Mua hàng","Mua hàng & Gia công (NCC)"],
+    quote:["Đơn hàng & Mua hàng","Báo giá"], admin:["Hệ thống","Quản trị & Phân quyền"],
     delivery:["Vận hành","Giao nhận & Tồn kho"], ship:["Vận hành","Vận chuyển & Giao hàng"], debt:["Vận hành","Công nợ & Đối trừ"],
     capital:["Tài chính","Nguồn vốn vay"], cashflow:["Tài chính","Dòng tiền & Phân tích"],
   };
