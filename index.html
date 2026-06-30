@@ -68,6 +68,8 @@
   .pill-filter{cursor:pointer;border-color:#BBD3E8;background:var(--accent-soft)}
   .pill-filter .v{color:var(--accent-deep)}
   .pill-filter:hover{border-color:var(--accent)}
+  .psel{all:unset;font-size:13px;font-weight:600;font-family:var(--mono);color:var(--accent-deep);cursor:pointer;max-width:180px}
+  .psel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);
     display:grid;place-items:center;font-weight:650;font-size:13px;border:1px solid var(--border)}
 
@@ -199,6 +201,7 @@
       <button data-p="purchase"><span class="ico">⇄</span> Mua hàng &amp; Gia công<span class="num">2</span></button>
       <div class="group">Vận hành</div>
       <button data-p="delivery"><span class="ico">⇉</span> Giao nhận &amp; Tồn kho<span class="num">3</span></button>
+      <button data-p="ship"><span class="ico">⇨</span> Vận chuyển &amp; Giao hàng<span class="num">3</span></button>
       <button data-p="debt"><span class="ico">≡</span> Công nợ &amp; Đối trừ<span class="num">3</span></button>
       <div class="group">Tài chính</div>
       <button data-p="capital"><span class="ico">◈</span> Nguồn vốn vay<span class="num">4</span></button>
@@ -215,68 +218,62 @@
         <h1 id="ptitle">Tổng quan</h1>
       </div>
       <div class="ctx">
-        <div class="pill-ctx pill-filter"><span class="k">Khách hàng</span><span class="v">Tất cả ▾</span></div>
-        <div class="pill-ctx pill-filter"><span class="k">Kỳ</span><span class="v">07/2026 ▾</span></div>
-        <div class="pill-ctx"><span class="k">Phiên bản FC</span><span class="v">27-Jun</span></div>
+        <label class="pill-ctx pill-filter"><span class="k">Khách hàng</span><select id="f-cust" class="psel"></select></label>
+        <label class="pill-ctx pill-filter"><span class="k">Mã hàng</span><select id="f-item" class="psel"></select></label>
+        <div class="pill-ctx"><span class="k">Kỳ</span><span class="v">07/2026</span></div>
         <div class="avatar" title="Đỗ Văn Sơn">ĐS</div>
       </div>
     </header>
 
     <!-- ============ PAGE: DASHBOARD ============ -->
     <section class="page active" id="dash">
-      <p class="page-intro">Bức tranh <b>toàn công ty</b> tháng 07/2026 (gộp tất cả khách hàng): nhu cầu (FC + PO), tiến độ đặt &amp; giao với NCC, công nợ và dòng tiền — quy về <b>đơn vị đếm</b> và <b>Kg</b> để tính giá. Dùng bộ lọc <b>Khách hàng</b> ở góc phải để xem riêng từng khách.</p>
+      <p class="page-intro">Bức tranh nhu cầu (FC + PO), tiến độ đặt &amp; giao với NCC — quy về <b>đơn vị đếm</b> và <b>Kg</b>. Dùng 2 bộ lọc <b>Khách hàng</b> &amp; <b>Mã hàng</b> ở góc phải: số trên thẻ và bảng tự tính lại theo lựa chọn.</p>
 
       <div class="cards">
         <div class="card">
           <div class="label">PO + FC tháng 7</div>
-          <div class="val">300.000 <small>đv</small></div>
-          <div class="delta up">≈ 255 tấn quy đổi • 3 khách hàng</div>
+          <div class="val"><span id="m-po">—</span> <small>đv</small></div>
+          <div class="delta up" id="m-po-d">—</div>
           <div class="accent-bar"><i style="width:100%"></i></div>
         </div>
         <div class="card">
           <div class="label">Đã đặt NCC</div>
-          <div class="val">266.500 <small>đv</small></div>
-          <div class="delta flat">88,8% nhu cầu</div>
-          <div class="accent-bar"><i style="width:89%"></i></div>
+          <div class="val"><span id="m-ord">—</span> <small>đv</small></div>
+          <div class="delta flat" id="m-ord-d">—</div>
+          <div class="accent-bar"><i id="m-ord-bar" style="width:89%"></i></div>
         </div>
         <div class="card">
           <div class="label">Đã giao khách</div>
-          <div class="val">166.500 <small>đv</small></div>
-          <div class="delta up">55,5% nhu cầu</div>
-          <div class="accent-bar"><i style="width:55%"></i></div>
+          <div class="val"><span id="m-ship">—</span> <small>đv</small></div>
+          <div class="delta up" id="m-ship-d">—</div>
+          <div class="accent-bar"><i id="m-ship-bar" style="width:55%"></i></div>
         </div>
         <div class="card">
           <div class="label">Còn thiếu phải giao</div>
-          <div class="val" style="color:var(--crit)">133.500 <small>đv</small></div>
-          <div class="delta down">4 mã trễ tiến độ</div>
-          <div class="accent-bar"><i style="width:44%;background:var(--crit)"></i></div>
+          <div class="val" style="color:var(--crit)"><span id="m-short">—</span> <small>đv</small></div>
+          <div class="delta down" id="m-short-d">—</div>
+          <div class="accent-bar"><i id="m-short-bar" style="width:44%;background:var(--crit)"></i></div>
         </div>
       </div>
 
       <div class="sec">
-        <div class="sec-head"><h2>Nhu cầu theo khách hàng</h2><span class="desc">tháng 7 • đang xem: Tất cả</span>
-          <div class="tools"><span class="chip info">Lọc được từng khách</span></div>
+        <div class="sec-head"><h2>Nhu cầu theo khách hàng</h2><span class="desc" id="cust-desc">tháng 7 • đang xem: Tất cả</span>
+          <div class="tools"><span class="chip info">Bấm 1 dòng để lọc</span></div>
         </div>
         <div class="tw">
           <table>
-            <thead><tr><th>Khách hàng</th><th class="num">PO+FC (đv)</th><th class="num">Quy tấn</th><th style="width:240px">Tỷ trọng</th><th class="num">Đã giao</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-              <tr><td><b>SOMECO</b></td><td class="num">203.020</td><td class="num">172,5</td><td><div class="mini"><div class="bar"><i style="width:68%;background:var(--accent)"></i></div><span class="pct">68%</span></div></td><td class="num">112.640</td><td><span class="chip warn">Cần theo dõi</span></td></tr>
-              <tr><td><b>THACO Trường Hải</b></td><td class="num">64.480</td><td class="num">58,2</td><td><div class="mini"><div class="bar"><i style="width:21%;background:var(--accent)"></i></div><span class="pct">21%</span></div></td><td class="num">41.900</td><td><span class="chip good">Đúng tiến độ</span></td></tr>
-              <tr><td><b>Khách khác (3)</b></td><td class="num">32.500</td><td class="num">24,3</td><td><div class="mini"><div class="bar"><i style="width:11%;background:var(--accent)"></i></div><span class="pct">11%</span></div></td><td class="num">11.960</td><td><span class="chip good">Đúng tiến độ</span></td></tr>
-            </tbody>
-            <tr class="total"><td>TỔNG</td><td class="num">300.000</td><td class="num">255,0</td><td></td><td class="num">166.500</td><td></td></tr>
+            <thead><tr><th>Khách hàng</th><th class="num">PO+FC (đv)</th><th class="num">Quy tấn</th><th style="width:240px">Tỷ trọng</th><th class="num">Đã giao</th><th class="num">Còn thiếu</th></tr></thead>
+            <tbody id="cust-breakdown"></tbody>
           </table>
         </div>
-        <div class="legend"><span class="demo-flag">Bấm 1 dòng khách hàng (hoặc bộ lọc góc phải) để toàn bộ Tổng quan co lại theo khách đó.</span></div>
       </div>
 
       <div class="two-col">
         <div class="sec">
-          <div class="sec-head"><h2>Tiến độ theo mã hàng</h2><span class="desc">khách SOMECO • PO+FC vs đã giao</span></div>
+          <div class="sec-head"><h2>Tiến độ theo mã hàng</h2><span class="desc" id="dash-items-desc">PO+FC vs đã giao</span></div>
           <div class="tw">
             <table>
-              <thead><tr><th>Mã hàng</th><th>ĐVT</th><th class="num">PO+FC</th><th style="width:200px">Đã giao</th><th>Trạng thái</th></tr></thead>
+              <thead><tr><th>Mã hàng</th><th>Khách</th><th>ĐVT</th><th class="num">PO+FC</th><th style="width:160px">Đã giao</th><th>Trạng thái</th></tr></thead>
               <tbody id="dash-items"></tbody>
             </table>
           </div>
@@ -356,6 +353,22 @@
           </table>
         </div>
       </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Chi tiết công đoạn gia công — FRA00011860AA</h2><span class="desc">phí theo từng công đoạn</span>
+          <div class="tools"><span class="chip info">3 công đoạn</span></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Công đoạn</th><th>NCC gia công</th><th class="num">Đơn giá</th><th>Tính theo</th></tr></thead>
+          <tbody>
+            <tr><td class="num muted">1</td><td>Cắt phôi</td><td>Cơ khí Sóc Sơn</td><td class="num">900</td><td>cái</td></tr>
+            <tr><td class="num muted">2</td><td>Dập định hình</td><td>Cơ khí Sóc Sơn</td><td class="num">1.400</td><td>cái</td></tr>
+            <tr><td class="num muted">3</td><td>Hàn + sơn</td><td>Khác (thuê ngoài)</td><td class="num">1.700</td><td>cái</td></tr>
+          </tbody>
+          <tr class="total"><td colspan="3">TỔNG PHÍ GIA CÔNG / cái</td><td class="num">4.000</td><td></td></tr>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Một mã có thể qua nhiều công đoạn, mỗi công đoạn một đơn giá (theo cái / kg) và có thể khác NCC. Tổng các công đoạn = phí gia công của mã.</span></div>
+      </div>
     </section>
 
     <!-- ============ PAGE: PURCHASE ============ -->
@@ -374,6 +387,31 @@
         <div class="card"><div class="label">Đã tạm ứng</div><div class="val" style="color:var(--good)">1,14 <small>tỷ</small></div><div class="delta flat">48,5%</div></div>
         <div class="card"><div class="label">Còn nợ NCC</div><div class="val" style="color:var(--crit)">1,21 <small>tỷ</small></div><div class="delta down">cần bố trí nguồn</div></div>
         <div class="card"><div class="label">Chưa có nguồn trả</div><div class="val" style="color:var(--warn)">374 <small>tr</small></div><div class="delta down">1 PO (Việt Thắng)</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Kế hoạch giao NCC — FC + PO</h2><span class="desc">tương tự FC/PO khách • chọn từng NCC</span>
+          <div class="tools">
+            <label class="pill-ctx pill-filter" style="flex-direction:row;gap:8px;align-items:center"><span class="k">NCC</span><select id="f-ncc" class="psel" style="max-width:260px"></select></label>
+            <button class="btn ghost">⭱ In PO giao NCC</button>
+          </div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>STT</th><th>Mã hàng / Vật tư</th><th>ĐVT</th><th class="num col-sep">PO+FC T7</th><th class="num">Tháng 8</th><th class="num">Tháng 9</th><th class="num">Tháng 10</th></tr></thead>
+            <tbody id="ncc-fc-body"></tbody>
+            <tr class="total" id="ncc-fc-total"></tr>
+          </table>
+        </div>
+        <div class="legend"><span class="demo-flag">Đây là lượng Tâm Hợp đặt/giao cho NCC (gia công / NVL / mua thẳng). 1 nhu cầu khách có thể tách cho nhiều NCC.</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2 id="ncc-day-title">PO chi tiết theo ngày — NCC</h2><span class="desc" id="ncc-day-desc"></span>
+          <div class="tools"><span class="chip info">NCC đảm bảo tồn 3 ngày</span></div>
+        </div>
+        <div class="tw"><table class="day-grid"><thead><tr id="ncc-day-head"></tr></thead><tbody><tr id="ncc-day-row"></tr></tbody></table></div>
+        <div class="legend"><span class="demo-flag">Lưới ngày giống bên khách — lượng giao cho NCC theo từng ngày trong tháng.</span></div>
       </div>
 
       <div class="sec">
@@ -424,6 +462,43 @@
             <p class="demo-flag" style="margin:10px 0 0">Nhập từ biên bản giao nhận ngày 08/06/2026 • người nhận 0973.346.308</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ PAGE: SHIP (Vận chuyển & Giao hàng) ============ -->
+    <section class="page" id="ship">
+      <p class="page-intro">Quản lý <b>vận chuyển &amp; giao hàng</b>: phiếu giao / packing list cho khách (giao đi) và nhận hàng từ NCC (giao vào), kèm <b>bên vận chuyển</b> và <b>cước phí</b>. Mỗi chuyến giao ghi <b>Kg thực tế</b> của lô.</p>
+
+      <div class="note info"><span class="ico">✓</span><div><b>Đã chốt:</b> tiền khách tính theo <b>Kg thực tế cân được của lô đã giao</b> (đơn giá/Kg × Kg) — định mức Kg/cái chỉ để dự báo &amp; đặt hàng.</div></div>
+
+      <div class="cards">
+        <div class="card"><div class="label">Chuyến giao tháng 7</div><div class="val">42 <small>chuyến</small></div><div class="delta flat">giao khách + nhận NCC</div></div>
+        <div class="card"><div class="label">Kg đã giao khách</div><div class="val">142.560 <small>kg</small></div><div class="delta up">cơ sở xuất hóa đơn</div></div>
+        <div class="card"><div class="label">Cước vận chuyển T7</div><div class="val">86,4 <small>tr</small></div><div class="delta flat">ước tính</div></div>
+        <div class="card"><div class="label">Đang trên đường</div><div class="val" style="color:var(--warn)">3 <small>chuyến</small></div><div class="delta down">chưa ký nhận</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Phiếu giao hàng / Packing list — giao khách</h2><span class="desc">outbound</span>
+          <div class="tools"><button class="btn primary">＋ Tạo phiếu giao</button><button class="btn ghost">⭱ In Packing list</button></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Khách</th><th>Nội dung</th><th class="num">SL</th><th class="num">Kg thực tế</th><th>Bên vận chuyển</th><th class="num">Cước (đ)</th><th>Trạng thái</th></tr></thead>
+          <tbody id="ship-body"></tbody>
+        </table></div>
+        <div class="legend"><span class="demo-flag">Cột "Kg thực tế" = số cân thực khi giao → dùng xuất hóa đơn cho khách. Mỗi phiếu in được Packing list.</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><h2>Nhận hàng từ NCC — vận chuyển vào</h2><span class="desc">inbound</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>Ngày</th><th>NCC</th><th>Nội dung</th><th>Số bó / ống</th><th class="num">Kg</th><th>Bên vận chuyển</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>08/06/26</td><td>GHODA</td><td class="code" style="font-size:11.5px">STAM390G*28.6*2.0*5500</td><td>8 bó · 728 ống</td><td class="num">5.258</td><td>Xe NCC</td><td><span class="chip good">Đã nhận đủ</span></td></tr>
+            <tr><td>02/07/26</td><td>Cơ khí Sóc Sơn</td><td>FRA00011475AA070 (gia công xong)</td><td>1.200 bộ</td><td class="num">1.104</td><td>Xe Tâm Hợp</td><td><span class="chip good">Đã nhận</span></td></tr>
+            <tr><td>04/07/26</td><td>GHODA</td><td class="code" style="font-size:11.5px">STAM390G*22*2.0*5500</td><td>6 bó · 540 ống</td><td class="num">3.910</td><td>Xe NCC</td><td><span class="chip warn">Đang giao</span></td></tr>
+          </tbody>
+        </table></div>
       </div>
     </section>
 
@@ -542,16 +617,73 @@
   const delivered = [62, 71, 80, 44, 33, 58, 49];
   const nf = n => n.toLocaleString("vi-VN");
 
-  // ---------- dashboard items ----------
-  const dashRows = items.map((it,i)=>{
-    const d=delivered[i], cls = d>=70?"good":d>=45?"warn":"crit";
-    const barc = d>=70?"var(--good)":d>=45?"var(--warn)":"var(--crit)";
-    const st = d>=70?'<span class="chip good">Đúng tiến độ</span>':d>=45?'<span class="chip warn">Cần theo dõi</span>':'<span class="chip crit">Trễ</span>';
-    return `<tr><td class="code">${it.code}</td><td>${it.u}</td><td class="num">${nf(it.po)}</td>
-      <td><div class="mini"><div class="bar"><i style="width:${d}%;background:${barc}"></i></div><span class="pct">${d}%</span></div></td>
-      <td>${st}</td></tr>`;
-  }).join("");
-  document.getElementById("dash-items").innerHTML = dashRows;
+  // ---------- dashboard: lọc theo khách hàng + mã hàng ----------
+  const ORD_PCT = 0.888;            // tỷ lệ đã đặt NCC (demo)
+  const TON = po => po*0.85/1000;   // quy đổi tấn (demo)
+  const fmtTon = t => t.toLocaleString("vi-VN",{maximumFractionDigits:1});
+  const dashData = [
+    ...items.map((it,i)=>({cust:"SOMECO", code:it.code, u:it.u, po:it.po, d:delivered[i]})),
+    {cust:"THACO Trường Hải", code:"TRC-2208-01", u:"bộ",   po:38000, d:66},
+    {cust:"THACO Trường Hải", code:"TRC-2208-02", u:"chiếc", po:26480, d:64},
+    {cust:"Khách khác",       code:"KH-A-2607-01", u:"bộ",   po:18500, d:41},
+    {cust:"Khách khác",       code:"KH-B-2607-01", u:"chiếc", po:14000, d:37},
+  ];
+  const custList = [...new Set(dashData.map(r=>r.cust))];
+  const fCust = document.getElementById("f-cust");
+  const fItem = document.getElementById("f-item");
+  const barColor = d => d>=70?"var(--good)":d>=45?"var(--warn)":"var(--crit)";
+  const statusChip = d => d>=70?'<span class="chip good">Đúng tiến độ</span>':d>=45?'<span class="chip warn">Cần theo dõi</span>':'<span class="chip crit">Trễ</span>';
+
+  fCust.innerHTML = `<option value="">Tất cả ▾</option>` + custList.map(c=>`<option value="${c}">${c}</option>`).join("");
+  function fillItems(){
+    const c=fCust.value;
+    const codes=dashData.filter(r=>!c||r.cust===c).map(r=>r.code);
+    fItem.innerHTML = `<option value="">Tất cả mã ▾</option>` + codes.map(x=>`<option value="${x}">${x}</option>`).join("");
+  }
+
+  function renderDash(){
+    const c=fCust.value, code=fItem.value;
+    const rows=dashData.filter(r=>(!c||r.cust===c)&&(!code||r.code===code));
+    const po=rows.reduce((s,r)=>s+r.po,0);
+    const ship=rows.reduce((s,r)=>s+Math.round(r.po*r.d/100),0);
+    const ord=Math.round(po*ORD_PCT), short=po-ship;
+    const pct=x=>po?Math.round(x/po*100):0;
+    const set=(id,v)=>document.getElementById(id).textContent=v;
+    const bar=(id,p)=>document.getElementById(id).style.width=p+"%";
+    set("m-po",nf(po));  set("m-po-d",`≈ ${fmtTon(TON(po))} tấn • ${c||custList.length+" khách hàng"}${code?" • "+code:""}`);
+    set("m-ord",nf(ord)); set("m-ord-d",`${pct(ord)}% nhu cầu`); bar("m-ord-bar",pct(ord));
+    set("m-ship",nf(ship)); set("m-ship-d",`${pct(ship)}% nhu cầu`); bar("m-ship-bar",pct(ship));
+    set("m-short",nf(short));
+    const late=rows.filter(r=>r.d<45).length;
+    set("m-short-d", late?`${late} mã trễ tiến độ`:`không có mã trễ`); bar("m-short-bar",pct(short));
+    // bảng theo khách (tôn trọng lọc mã)
+    const byCust=custList.map(cu=>{
+      const rs=dashData.filter(r=>r.cust===cu&&(!code||r.code===code));
+      const cpo=rs.reduce((s,r)=>s+r.po,0), cship=rs.reduce((s,r)=>s+Math.round(r.po*r.d/100),0);
+      return {cu,cpo,cship,cshort:cpo-cship};
+    }).filter(x=>x.cpo>0);
+    const grand=byCust.reduce((s,x)=>s+x.cpo,0)||1;
+    const tpo=byCust.reduce((s,x)=>s+x.cpo,0), tship=byCust.reduce((s,x)=>s+x.cship,0);
+    document.getElementById("cust-breakdown").innerHTML = byCust.map(x=>{
+      const share=Math.round(x.cpo/grand*100), seld=(c===x.cu)?' style="background:var(--accent-soft)"':'';
+      return `<tr class="rclick" data-cust="${x.cu}"${seld}><td><b>${x.cu}</b></td><td class="num">${nf(x.cpo)}</td><td class="num">${fmtTon(TON(x.cpo))}</td>
+        <td><div class="mini"><div class="bar"><i style="width:${share}%;background:var(--accent)"></i></div><span class="pct">${share}%</span></div></td>
+        <td class="num">${nf(x.cship)}</td><td class="num" style="color:var(--crit)">${nf(x.cshort)}</td></tr>`;
+    }).join("") + `<tr class="total"><td>TỔNG</td><td class="num">${nf(tpo)}</td><td class="num">${fmtTon(TON(tpo))}</td><td></td><td class="num">${nf(tship)}</td><td class="num">${nf(tpo-tship)}</td></tr>`;
+    document.querySelectorAll("#cust-breakdown .rclick").forEach(tr=>{
+      tr.style.cursor="pointer";
+      tr.addEventListener("click",()=>{fCust.value=tr.dataset.cust;fillItems();renderDash();});
+    });
+    // bảng tiến độ theo mã
+    document.getElementById("dash-items").innerHTML = rows.map(r=>`<tr><td class="code">${r.code}</td><td class="muted">${r.cust}</td><td>${r.u}</td><td class="num">${nf(r.po)}</td>
+      <td><div class="mini"><div class="bar"><i style="width:${r.d}%;background:${barColor(r.d)}"></i></div><span class="pct">${r.d}%</span></div></td>
+      <td>${statusChip(r.d)}</td></tr>`).join("");
+    document.getElementById("cust-desc").textContent=`tháng 7 • đang xem: ${c||"Tất cả"}${code?" / "+code:""}`;
+    document.getElementById("dash-items-desc").textContent=`${c||"Tất cả khách"}${code?" • "+code:""} • PO+FC vs đã giao`;
+  }
+  fCust.addEventListener("change",()=>{fillItems();renderDash();});
+  fItem.addEventListener("change",renderDash);
+  fillItems(); renderDash();
 
   // ---------- FC body ----------
   document.getElementById("fc-body").innerHTML = items.map(it=>`
@@ -641,11 +773,59 @@
       <td><span class="chip ${onHand>0?'info':'flat'}">${nf(onHand)} ${it.u}</span></td></tr>`;
   }).join("");
 
+  // ---------- kế hoạch giao NCC (FC + PO), nhiều NCC ----------
+  const nccPlan = {
+    "Cơ khí Sóc Sơn — gia công": {rows:[
+      {code:"FRA00011475AA070-Full", u:"bộ",   t7:31200, t8:56860, t9:65700, t10:63800},
+      {code:"FRA00011464AA",        u:"bộ",   t7:39120, t8:32320, t9:38000, t10:32240},
+      {code:"FRA00011860AA",        u:"chiếc", t7:16100, t8:17000, t9:23793, t10:21280},
+      {code:"FRA00011511AB",        u:"bộ",   t7:39200, t8:38148, t9:65640, t10:63730},
+      {code:"FRA00011447AA051",     u:"chiếc", t7:47800, t8:39985, t9:65640, t10:63830},
+    ]},
+    "GHODA — NVL thép": {rows:[
+      {code:"Thép ống ⌀28.6×2.0", u:"kg", t7:88000, t8:96000, t9:120000, t10:118000},
+      {code:"Thép ống ⌀22×2.0",   u:"kg", t7:64000, t8:58000, t9:92000,  t10:90000},
+      {code:"Thép tấm 2.0",       u:"kg", t7:19000, t8:20000, t9:28000,  t10:25000},
+    ]},
+    "Việt Thắng — mua thẳng": {rows:[
+      {code:"FRA00011373AA051", u:"chiếc", t7:19200, t8:15800, t9:19000, t10:16100},
+      {code:"FRA00011370AA",    u:"bộ",   t7:10400, t8:22800, t9:22080, t10:16560},
+    ]},
+  };
+  const fNcc=document.getElementById("f-ncc");
+  fNcc.innerHTML=Object.keys(nccPlan).map(n=>`<option value="${n}">${n}</option>`).join("");
+  function renderNcc(){
+    const n=fNcc.value, rows=nccPlan[n].rows, sum=k=>rows.reduce((s,r)=>s+r[k],0);
+    document.getElementById("ncc-fc-body").innerHTML=rows.map((r,i)=>`<tr><td class="num muted">${i+1}</td><td class="code">${r.code}</td><td>${r.u}</td>
+      <td class="num col-sep" style="font-weight:700">${nf(r.t7)}</td><td class="num">${nf(r.t8)}</td><td class="num">${nf(r.t9)}</td><td class="num">${nf(r.t10)}</td></tr>`).join("");
+    document.getElementById("ncc-fc-total").innerHTML=`<td colspan="3">TỔNG (${rows[0].u})</td><td class="num col-sep">${nf(sum("t7"))}</td><td class="num">${nf(sum("t8"))}</td><td class="num">${nf(sum("t9"))}</td><td class="num">${nf(sum("t10"))}</td>`;
+    const first=rows[0];
+    document.getElementById("ncc-day-title").textContent=`PO chi tiết theo ngày — ${first.code}`;
+    document.getElementById("ncc-day-desc").textContent=`${n} • ${first.u}`;
+    document.getElementById("ncc-day-head").innerHTML=days.map(d=>`<th class="num">${d}</th>`).join("");
+    document.getElementById("ncc-day-row").innerHTML=dvals.map(v=>v?`<td class="num" style="background:var(--accent-soft)">${nf(v)}</td>`:`<td class="num muted" style="background:var(--surface-2)">–</td>`).join("");
+  }
+  fNcc.addEventListener("change",renderNcc);
+  renderNcc();
+
+  // ---------- ship (packing list giao khách) ----------
+  const ships=[
+    {code:"PGH-0726-021", date:"05/07/26", cust:"SOMECO", note:"FRA00011475AA070 · 1.200 bộ", sl:"1.200 bộ", kg:"1.104", car:"VT Hoàng Long", fee:"3.200.000", st:["good","Đã ký nhận"]},
+    {code:"PGH-0726-022", date:"05/07/26", cust:"SOMECO", note:"FRA00011447AA051 · 1.800 chiếc", sl:"1.800 chiếc", kg:"1.242", car:"VT Hoàng Long", fee:"3.200.000", st:["good","Đã ký nhận"]},
+    {code:"PGH-0726-023", date:"06/07/26", cust:"THACO Trường Hải", note:"TRC-2208-01 · 1.000 bộ", sl:"1.000 bộ", kg:"640", car:"Xe Tâm Hợp", fee:"1.800.000", st:["warn","Đã giao, chờ ký"]},
+    {code:"PGH-0726-024", date:"06/07/26", cust:"SOMECO", note:"FRA00011511AB · 1.600 bộ", sl:"1.600 bộ", kg:"1.408", car:"VT Tín Phát", fee:"2.600.000", st:["warn","Đang trên đường"]},
+    {code:"PGH-0726-025", date:"07/07/26", cust:"Khách khác", note:"KH-A-2607-01 · 600 bộ", sl:"600 bộ", kg:"330", car:"Xe Tâm Hợp", fee:"1.200.000", st:["flat","Mới tạo"]},
+  ];
+  document.getElementById("ship-body").innerHTML = ships.map(s=>`<tr>
+    <td class="code">${s.code}</td><td>${s.date}</td><td>${s.cust}</td><td class="muted">${s.note}</td>
+    <td class="num">${s.sl}</td><td class="num" style="font-weight:600">${s.kg}</td><td>${s.car}</td><td class="num">${s.fee}</td>
+    <td><span class="chip ${s.st[0]}">${s.st[1]}</span></td></tr>`).join("");
+
   // ---------- navigation ----------
   const titles = {
     dash:["Điều hành","Tổng quan"], orders:["Đơn hàng & Mua hàng","Đơn hàng Khách hàng (FC + PO)"],
     items:["Đơn hàng & Mua hàng","Danh mục mã hàng"], purchase:["Đơn hàng & Mua hàng","Mua hàng & Gia công (NCC)"],
-    delivery:["Vận hành","Giao nhận & Tồn kho"], debt:["Vận hành","Công nợ & Đối trừ"],
+    delivery:["Vận hành","Giao nhận & Tồn kho"], ship:["Vận hành","Vận chuyển & Giao hàng"], debt:["Vận hành","Công nợ & Đối trừ"],
     capital:["Tài chính","Nguồn vốn vay"], cashflow:["Tài chính","Dòng tiền & Phân tích"],
   };
   const btns = document.querySelectorAll(".nav button");
