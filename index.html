@@ -65,6 +65,9 @@
   }
   .pill-ctx .k{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
   .pill-ctx .v{font-size:13px;font-weight:600;font-family:var(--mono)}
+  .pill-filter{cursor:pointer;border-color:#BBD3E8;background:var(--accent-soft)}
+  .pill-filter .v{color:var(--accent-deep)}
+  .pill-filter:hover{border-color:var(--accent)}
   .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);
     display:grid;place-items:center;font-weight:650;font-size:13px;border:1px solid var(--border)}
 
@@ -209,8 +212,8 @@
         <h1 id="ptitle">Tổng quan</h1>
       </div>
       <div class="ctx">
-        <div class="pill-ctx"><span class="k">Khách hàng</span><span class="v">SOMECO</span></div>
-        <div class="pill-ctx"><span class="k">Kỳ</span><span class="v">07/2026</span></div>
+        <div class="pill-ctx pill-filter"><span class="k">Khách hàng</span><span class="v">Tất cả ▾</span></div>
+        <div class="pill-ctx pill-filter"><span class="k">Kỳ</span><span class="v">07/2026 ▾</span></div>
         <div class="pill-ctx"><span class="k">Phiên bản FC</span><span class="v">27-Jun</span></div>
         <div class="avatar" title="Đỗ Văn Sơn">ĐS</div>
       </div>
@@ -218,38 +221,56 @@
 
     <!-- ============ PAGE: DASHBOARD ============ -->
     <section class="page active" id="dash">
-      <p class="page-intro">Bức tranh tổng thể tháng 07/2026: nhu cầu khách hàng (FC + PO), tiến độ đặt &amp; giao với nhà cung cấp, công nợ và dòng tiền — tất cả quy về <b>đơn vị đếm</b> và <b>Kg</b> để tính giá.</p>
+      <p class="page-intro">Bức tranh <b>toàn công ty</b> tháng 07/2026 (gộp tất cả khách hàng): nhu cầu (FC + PO), tiến độ đặt &amp; giao với NCC, công nợ và dòng tiền — quy về <b>đơn vị đếm</b> và <b>Kg</b> để tính giá. Dùng bộ lọc <b>Khách hàng</b> ở góc phải để xem riêng từng khách.</p>
 
       <div class="cards">
         <div class="card">
           <div class="label">PO + FC tháng 7</div>
-          <div class="val">203.020 <small>đv</small></div>
-          <div class="delta up">≈ 172,5 tấn quy đổi</div>
+          <div class="val">300.000 <small>đv</small></div>
+          <div class="delta up">≈ 255 tấn quy đổi • 3 khách hàng</div>
           <div class="accent-bar"><i style="width:100%"></i></div>
         </div>
         <div class="card">
           <div class="label">Đã đặt NCC</div>
-          <div class="val">181.400 <small>đv</small></div>
-          <div class="delta flat">89,4% nhu cầu</div>
+          <div class="val">266.500 <small>đv</small></div>
+          <div class="delta flat">88,8% nhu cầu</div>
           <div class="accent-bar"><i style="width:89%"></i></div>
         </div>
         <div class="card">
           <div class="label">Đã giao khách</div>
-          <div class="val">112.640 <small>đv</small></div>
+          <div class="val">166.500 <small>đv</small></div>
           <div class="delta up">55,5% nhu cầu</div>
           <div class="accent-bar"><i style="width:55%"></i></div>
         </div>
         <div class="card">
           <div class="label">Còn thiếu phải giao</div>
-          <div class="val" style="color:var(--crit)">90.380 <small>đv</small></div>
-          <div class="delta down">2 mã trễ tiến độ</div>
+          <div class="val" style="color:var(--crit)">133.500 <small>đv</small></div>
+          <div class="delta down">4 mã trễ tiến độ</div>
           <div class="accent-bar"><i style="width:44%;background:var(--crit)"></i></div>
         </div>
       </div>
 
+      <div class="sec">
+        <div class="sec-head"><h2>Nhu cầu theo khách hàng</h2><span class="desc">tháng 7 • đang xem: Tất cả</span>
+          <div class="tools"><span class="chip info">Lọc được từng khách</span></div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Khách hàng</th><th class="num">PO+FC (đv)</th><th class="num">Quy tấn</th><th style="width:240px">Tỷ trọng</th><th class="num">Đã giao</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td><b>SOMECO</b></td><td class="num">203.020</td><td class="num">172,5</td><td><div class="mini"><div class="bar"><i style="width:68%;background:var(--accent)"></i></div><span class="pct">68%</span></div></td><td class="num">112.640</td><td><span class="chip warn">Cần theo dõi</span></td></tr>
+              <tr><td><b>THACO Trường Hải</b></td><td class="num">64.480</td><td class="num">58,2</td><td><div class="mini"><div class="bar"><i style="width:21%;background:var(--accent)"></i></div><span class="pct">21%</span></div></td><td class="num">41.900</td><td><span class="chip good">Đúng tiến độ</span></td></tr>
+              <tr><td><b>Khách khác (3)</b></td><td class="num">32.500</td><td class="num">24,3</td><td><div class="mini"><div class="bar"><i style="width:11%;background:var(--accent)"></i></div><span class="pct">11%</span></div></td><td class="num">11.960</td><td><span class="chip good">Đúng tiến độ</span></td></tr>
+            </tbody>
+            <tr class="total"><td>TỔNG</td><td class="num">300.000</td><td class="num">255,0</td><td></td><td class="num">166.500</td><td></td></tr>
+          </table>
+        </div>
+        <div class="legend"><span class="demo-flag">Bấm 1 dòng khách hàng (hoặc bộ lọc góc phải) để toàn bộ Tổng quan co lại theo khách đó.</span></div>
+      </div>
+
       <div class="two-col">
         <div class="sec">
-          <div class="sec-head"><h2>Tiến độ theo mã hàng</h2><span class="desc">PO+FC vs đã giao</span></div>
+          <div class="sec-head"><h2>Tiến độ theo mã hàng</h2><span class="desc">khách SOMECO • PO+FC vs đã giao</span></div>
           <div class="tw">
             <table>
               <thead><tr><th>Mã hàng</th><th>ĐVT</th><th class="num">PO+FC</th><th style="width:200px">Đã giao</th><th>Trạng thái</th></tr></thead>
